@@ -21,7 +21,7 @@ It saved maybe another 10% on the reference plan, but that is within the noise b
 - [Claude Code](https://docs.claude.com/en/docs/claude-code).
 - The superpowers plugin. Tested with superpowers 7.0.2: the scripts use the templates of its
   subagent-driven-development skill from the plugin cache.
-- bash, git, python3, curl and [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`, used by the
+- bash, git, python3, curl, `timeout` (GNU coreutils; on macOS `brew install coreutils`) and [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`, used by the
   pipeline preparer).
 - Optional: a machine running [Ollama](https://ollama.com), for the local model. See
   [docs/local-host.md](docs/local-host.md).

@@ -54,8 +54,12 @@ load_plan() {
   # local model only claude makes sense.
   STAFFETTA_PREPARER="${STAFFETTA_PREPARER:-claude}"
   if ! local_enabled && [ "$STAFFETTA_PREPARER" != claude ]; then
-    local line="Config: preparer $STAFFETTA_PREPARER ignored: local model off (STAFFETTA_LOCAL)"
-    grep -qxF -- "$line" "$LEDGER" 2>/dev/null || ledger "$line"
+    # Before start-plan.sh has written the ledger the line waits in PREPARER_IGNORED: writing it
+    # here would create the ledger and make start-plan.sh take a new plan for a resume.
+    PREPARER_IGNORED="Config: preparer $STAFFETTA_PREPARER ignored: local model off (STAFFETTA_LOCAL)"
+    if [ -f "$LEDGER" ]; then
+      grep -qxF -- "$PREPARER_IGNORED" "$LEDGER" 2>/dev/null || ledger "$PREPARER_IGNORED"
+    fi
     STAFFETTA_PREPARER=claude
   fi
   export STAFFETTA_LOCAL STAFFETTA_PREPARER

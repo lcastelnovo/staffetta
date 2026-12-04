@@ -28,4 +28,23 @@ check "wake fails: not retried for task 2" [ "$(wc -l < "$BENCH/wakes" | tr -d '
 check "wake fails: task 2 to Claude" grep -q "Task 2: local host off, run with Claude" "$WS_TEST/progress.md"
 unset STAFFETTA_HOST_WAKE_CMD
 
+# "wake hangs": the wake command never returns; it is cut at STAFFETTA_WAKE_SECONDS and not retried.
+make_bench
+printf 'STAFFETTA_LOCAL=on\nSTAFFETTA_MODEL=fake\nSTAFFETTA_OLLAMA_URL=http://127.0.0.1:9\nSTAFFETTA_WAKE_SECONDS=2\n' > "$WS_TEST/plan.env"
+STARTED=$SECONDS
+(cd "$STAFFETTA_WT" && STAFFETTA_HOST_WAKE_CMD="sleep 60" timeout 30 bash "$SK/scripts/open-task.sh" 1 > "$BENCH/o1.txt" 2>&1)
+check "wake hangs: open-task ends within 15 s" [ $((SECONDS - STARTED)) -lt 15 ]
+check "wake hangs: marker created" [ -e "$WS_TEST/host-wake-failed" ]
+check "wake hangs: task 1 to Claude" grep -q "Task 1: local host off, run with Claude" "$WS_TEST/progress.md"
+
+# "leftover preparer": STAFFETTA_PREPARER=pipeline in the config file, local off: a new plan still starts.
+make_bench
+echo 'STAFFETTA_PREPARER=pipeline' > "$STAFFETTA_CONFIG"
+(cd "$STAFFETTA_WT" && bash "$SK/scripts/start-plan.sh" docs/plan.md > "$BENCH/start.txt" 2>&1)
+NEW_WS="$(cat "$STAFFETTA_WT/.superpowers/sdd/staffetta-active")"
+check "leftover preparer: not a resume" ! grep -q '^Resuming' "$BENCH/start.txt"
+check "leftover preparer: Plan start in the ledger" grep -q '^Plan start: ' "$NEW_WS/progress.md"
+check "leftover preparer: preflight prompt written" [ -s "$NEW_WS/preflight-prompt.md" ]
+check "leftover preparer: ignored-preparer line in the ledger" grep -q 'preparer pipeline ignored' "$NEW_WS/progress.md"
+
 end_test test-local-off

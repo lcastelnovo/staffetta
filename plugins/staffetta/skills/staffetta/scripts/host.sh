@@ -37,7 +37,8 @@ host_wake() {  # exit 0 if Ollama answers, after the wake command if it was need
   local_enabled || return 1
   ollama_answers && return 0
   [ -n "${STAFFETTA_HOST_WAKE_CMD:-}" ] || return 1
-  bash -c "$STAFFETTA_HOST_WAKE_CMD" >/dev/null 2>&1 || return 1
+  # A wake command that hangs (e.g. ssh to an unreachable relay) must not block the chain.
+  timeout "${STAFFETTA_WAKE_SECONDS:-180}" bash -c "$STAFFETTA_HOST_WAKE_CMD" >/dev/null 2>&1 || return 1
   n=$(( (${STAFFETTA_WAKE_SECONDS:-180} + 4) / 5 ))
   for i in $(seq 1 "$n"); do
     ollama_answers && return 0

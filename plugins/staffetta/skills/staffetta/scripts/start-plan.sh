@@ -38,6 +38,7 @@ printf '%s\n' "$ARCHIVE" > "$WS/archive"
   echo "Session started from: $PWD"
   echo "Local model: $STAFFETTA_LOCAL${STAFFETTA_MODEL:+ ($STAFFETTA_MODEL)}, preparer: $STAFFETTA_PREPARER"
   echo; cat "$LEDGER"; } > "$ARCHIVE"
+[ -n "${PREPARER_IGNORED:-}" ] && ledger "$PREPARER_IGNORED"
 
 # Global Constraints verbatim: from the heading to the next heading of the same level or higher.
 awk '
