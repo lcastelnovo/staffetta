@@ -1,0 +1,1 @@
+Model permissions: bundle exec rspec:*,bundle exec rubocop:*,flutter test:*,bundle show:*,bundle info:*,bundle list:*,gem contents:*

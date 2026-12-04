@@ -1,0 +1,12 @@
+-C
+BENCH/repo
+-b
+BENCH/repo/.superpowers/sdd/test/task-1-brief.md
+-c
+BENCH/repo/.superpowers/sdd/test/task-1-context.md
+-r
+BENCH/repo/.superpowers/sdd/test/task-1-report.md
+-t
+30
+-p
+bundle exec rspec:*,bundle exec rubocop:*,flutter test:*,bundle show:*,bundle info:*,bundle list:*,gem contents:*

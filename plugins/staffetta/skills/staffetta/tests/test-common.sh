@@ -39,4 +39,24 @@ check "(f) local off: preparer forced to claude" [ "$(show STAFFETTA_PREPARER)" 
 show STAFFETTA_PREPARER >/dev/null
 check "(f) ledger line, written once" [ "$(grep -c 'preparer pipeline ignored: local model off' "$WS_TEST/progress.md")" = 1 ]
 
+# run-local.sh with the fake launcher: permissions equal to the ones pinned in tests/expected, measure line.
+make_bench
+printf 'cd api && bundle exec rspec spec/a_spec.rb\nbundle exec rubocop\n' > "$WS_TEST/task-1-checks.sh"
+: > "$STAFFETTA_WT/api/Gemfile"
+fake_context "$WS_TEST/task-1-context.md" 9
+printf '\n## 9 Verifications\n\n`flutter test test/a_test.dart`\n' >> "$WS_TEST/task-1-context.md"
+(cd "$STAFFETTA_WT" && STAFFETTA_IMPLEMENT="$TESTS/fake-implement.sh" bash "$SK/scripts/run-local.sh" 1 -m test >/dev/null 2>&1)
+PERM="$(grep -m1 '^Model permissions:' "$WS_TEST/task-1-run.txt")"
+ARGS="$(sed "s#$BENCH#BENCH#g" "$WS_TEST/task-1-report.md.args")"
+if [ "${FIX_PERMISSIONS:-0}" = 1 ]; then
+  mkdir -p "$TESTS/expected"; printf '%s\n' "$PERM" > "$TESTS/expected/permissions.txt"; printf '%s\n' "$ARGS" > "$TESTS/expected/arguments.txt"
+fi
+check "permissions as pinned" [ "$PERM" = "$(cat "$TESTS/expected/permissions.txt")" ]
+check "launch arguments (-p, -a) as pinned" [ "$ARGS" = "$(cat "$TESTS/expected/arguments.txt")" ]
+check "measure line of the implementation" grep -q '^Local measure task 1 implementation (round 0): duration 60 s' "$WS_TEST/progress.md"
+# db:migrate with RAILS_ENV=test in front: the prefixed variant too.
+printf 'cd api && bundle exec rails db:migrate\n' > "$WS_TEST/task-2-checks.sh"
+P2="$(cd "$STAFFETTA_WT" && bash -c '. "$1/scripts/common.sh"; load_plan; perm_from_checks 2 /dev/null' _ "$SK")"
+check "db:migrate also with RAILS_ENV=test" [ "$P2" = "bundle exec rails db:migrate:*,RAILS_ENV=test bundle exec rails db:migrate:*" ]
+
 end_test test-common
