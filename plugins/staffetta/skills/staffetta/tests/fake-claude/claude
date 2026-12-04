@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake claude, to put first in PATH in the tests: every `claude -p` session fails, so
+# task-cycle.sh exits 9 at the first step that needs Claude, and the test checks where it stopped.
+echo '{"result":"","subtype":"error","is_error":true}'
+exit 1
