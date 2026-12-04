@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "staffetta",
+  "description": "Run superpowers implementation plans as a token-saving relay of claude -p sessions, with an optional local model (Ollama) as one of the runners.",
+  "owner": { "name": "lcastelnovo", "url": "https://github.com/lcastelnovo" },
+  "plugins": [
+    {
+      "name": "staffetta",
+      "description": "Run superpowers implementation plans as a token-saving relay of claude -p sessions, with an optional local model (Ollama) as one of the runners.",
+      "version": "0.1.0",
+      "author": { "name": "lcastelnovo", "url": "https://github.com/lcastelnovo" },
+      "category": "workflow",
+      "source": "./plugins/staffetta",
+      "homepage": "https://github.com/lcastelnovo/staffetta"
+    }
+  ]
+}

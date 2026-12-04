@@ -1,0 +1,10 @@
+{
+  "name": "staffetta",
+  "description": "Run superpowers implementation plans as a token-saving relay of claude -p sessions, with an optional local model (Ollama) as one of the runners.",
+  "version": "0.1.0",
+  "author": { "name": "lcastelnovo", "url": "https://github.com/lcastelnovo" },
+  "homepage": "https://github.com/lcastelnovo/staffetta",
+  "repository": "https://github.com/lcastelnovo/staffetta",
+  "license": "MIT",
+  "keywords": ["superpowers", "subagent-driven-development", "tokens", "ollama", "local-model"]
+}
