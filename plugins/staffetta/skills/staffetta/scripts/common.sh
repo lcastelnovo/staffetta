@@ -169,14 +169,14 @@ EOF
 # "bundle exec rspec:*".
 perm_from_checks() {  # perm_from_checks <N> <context>
   local N="$1" CONTEXT="$2"
-  # The lines of task-N-checks.sh, plus the commands of the context's section 9 (Checks): a context
+  # The lines of task-N-checks.sh, plus the commands of the context's section 9 (Verifications): a context
   # can ask the model for a command the checks do not contain (e.g. `bundle exec rails db:migrate`),
   # and the model then retries it hundreds of times. From the context only known build and test
   # commands get in, never drop/reset/purge.
   {
     [ -f "$WS/task-$N-checks.sh" ] && cat "$WS/task-$N-checks.sh"
     [ -f "$CONTEXT" ] && awk '
-      /^## / { inside = ($0 ~ /^## *(9|Checks)/) ; next }
+      /^## / { inside = ($0 ~ /^## *(9|Verifications)/) ; next }
       inside { print }' "$CONTEXT" \
       | grep -oE '`[^`]+`|^[[:space:]]*(bundle|bin/rails|bin/rake|flutter|dart|fvm|npm|npx|yarn|pnpm|make|pytest|cargo|go) .*' \
       | tr -d '`' | grep -E '^[[:space:]]*(cd [^&;]+&& *)?(bundle|bin/rails|bin/rake|flutter|dart|fvm|npm|npx|yarn|pnpm|make|pytest|cargo|go) ' \
